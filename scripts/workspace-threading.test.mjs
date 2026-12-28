@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const desktop = readFileSync(new URL('../src-tauri/src/desktop.rs', import.meta.url), 'utf8');
-const main = readFileSync(new URL('../src-tauri/src/desktop_app.rs', import.meta.url), 'utf8');
+const main = readFileSync(new URL('../src-tauri/src/main.rs', import.meta.url), 'utf8');
 function assertThreading(source, setup) {
   const save = source.slice(source.indexOf('pub fn save('), source.indexOf('fn save_on_main_thread('));
   assert.match(save, /run_on_main_thread\(move \|\| save_on_main_thread/);
