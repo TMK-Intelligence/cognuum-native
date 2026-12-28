@@ -27,6 +27,7 @@ pub fn external_url(url: &Url) -> bool {
 
 /// Only one PKCE authorization code is accepted. Never accept sessions, tokens,
 /// arbitrary destinations, or a callback from another installation channel.
+#[cfg(desktop)]
 pub fn auth_callback(url: &Url, scheme: &str, origin: &str) -> Option<Url> {
     if url.scheme() != scheme
         || url.host_str() != Some("auth")
@@ -95,6 +96,7 @@ mod tests {
             assert!(!external_url(&Url::parse(raw).unwrap()));
         }
     }
+    #[cfg(desktop)]
     #[test]
     fn callback_accepts_only_pkce_codes_for_this_channel() {
         assert_eq!(

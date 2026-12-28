@@ -23,7 +23,7 @@ test('red proof: configuration checker rejects staging in production and exposed
 test('signed releases fail closed without signing credentials', () => {
   assert.throws(() => releaseConfig('production', 'darwin', {}), /Missing release configuration/);
   const env = { TAURI_UPDATER_PUBLIC_KEY: 'dGVzdA==', TAURI_SIGNING_PRIVATE_KEY: 'fixture', WINDOWS_SIGN_COMMAND: 'sign-test %1' };
-  assert.match(releaseConfig('production', 'win32', env).plugins.updater.endpoints[0], /cognuum-dektop\/releases\/latest\/download/);
+  assert.match(releaseConfig('production', 'win32', env).plugins.updater.endpoints[0], /cognuum-native\/releases\/latest\/download/);
   assert.match(releaseConfig('staging', 'win32', env).plugins.updater.endpoints[0], /releases\/download\/staging/);
   assert.throws(() => releaseConfig('production', 'win32', { ...env, WINDOWS_SIGN_COMMAND: '' }));
 });

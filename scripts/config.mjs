@@ -1,4 +1,4 @@
-export const REPOSITORY = 'TMK-Intelligence/cognuum-dektop';
+export const REPOSITORY = 'TMK-Intelligence/cognuum-native';
 export function validateConfig(config, channel = 'production') {
   const expected = channel === 'production'
     ? ['https://access.cognuum.com', 'cognuum', 'com.cognuum.desktop']

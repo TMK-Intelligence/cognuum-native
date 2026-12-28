@@ -1,7 +1,6 @@
-# Cognuum desktop
+# Cognuum native
 
-Tauri 2 shell for **macOS and Windows desktops/laptops**. Repository spelling is
-intentionally `cognuum-dektop`, as requested. The product is named Cognuum.
+Tauri 2 shell for macOS, Windows, iPhone, iPad and Android phones and tablets.
 
 The production application loads **https://access.cognuum.com**. It reuses that
 site's React UI, authentication, Supabase, Railway, entitlements and web releases.
@@ -37,10 +36,37 @@ On Windows use `--bundles nsis`. For a universal Mac build first add both target
 (`rustup target add aarch64-apple-darwin x86_64-apple-darwin`), then build with
 `--target universal-apple-darwin --bundles app,dmg`.
 Unsigned/debug builds are internal development artifacts, not customer releases.
-Supported product floor: macOS 13+, Windows 11 x64. Windows ARM and mobile are not
-qualified. The native platform APIs vary, so CI compilation is not user-flow QA.
+Desktop targets are macOS 13+ and Windows 11 x64.
 
-## Integration with the platform repository
+## Mobile development
+
+Use Node 22, the pinned Rust toolchain and the [Tauri mobile prerequisites](https://v2.tauri.app/start/prerequisites/).
+The mobile targets use iOS 15+ and Android API 26+. Install Xcode, XcodeGen and
+CocoaPods for iOS. For Android, set `ANDROID_HOME` and `NDK_HOME` to the SDK and NDK.
+Run `npm ci`, then initialize the target once and start it on a simulator or device.
+
+```sh
+npm run tauri -- ios init
+npm run tauri -- ios dev
+npm run tauri -- android init
+npm run tauri -- android dev
+```
+
+These commands load production. For staging use a separate checkout and append
+`--config src-tauri/tauri.mobile.staging.conf.json` to both init and dev or build.
+The generated projects under `src-tauri/gen/` are local. Use the same channel for
+the lifetime of each generated project. The mobile identifiers are
+`com.cognuum.mobile` and `com.cognuum.mobile.staging`.
+
+The mobile host opens the hosted console with a single WebView. It supplies
+the platform and device class before the console starts. The console switches to
+the phone layout below 600 CSS pixels in a tablet split view. Mobile uses the
+hosted login flow and has no desktop IPC permissions, voice models or updater.
+Check sign-in, MFA, sign-out, external links and rotation on both device classes.
+On iPad, also check split view on each side of the 600px breakpoint. Verify
+background audio, sharing and session persistence on real hardware before release.
+
+## Desktop integration with the platform repository
 
 The companion platform change adds Settings → Account → Desktop app at
 `/console/settings?tab=account&section=desktop`, updates `get-download-url` to
@@ -179,10 +205,9 @@ to enable it. Older installers continue using their browser download behavior.
   checks. Downloads still use the platform's verified JWT and subscription gate.
 
 The fallback stylesheet and icon are snapshots of the existing platform tokens
-and icon; edit product styling in the platform repository. No mobile project is
-generated or maintained here.
+and icon; edit product styling in the platform repository.
 
-## Signing and releases
+## Desktop signing and releases
 
 This shell-only repository is **public** with the owner's approval. Installers
 and signed updater manifests use public GitHub release assets; the application

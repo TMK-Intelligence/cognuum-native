@@ -1,0 +1,27 @@
+{
+  "identifier": "com.cognuum.mobile",
+  "build": {
+    "beforeBuildCommand": null,
+    "beforeDevCommand": null
+  },
+  "app": {
+    "security": {
+      "capabilities": []
+    }
+  },
+  "bundle": {
+    "targets": "all",
+    "resources": null,
+    "icon": [
+      "icons/icon.png"
+    ]
+  },
+  "plugins": {
+    "deep-link": null,
+    "desktop": null,
+    "mobile": {
+      "origin": "https://access.cognuum.com",
+      "channel": "production"
+    }
+  }
+}

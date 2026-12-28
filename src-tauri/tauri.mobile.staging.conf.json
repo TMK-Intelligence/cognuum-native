@@ -1,0 +1,10 @@
+{
+  "productName": "Cognuum Staging",
+  "identifier": "com.cognuum.mobile.staging",
+  "plugins": {
+    "mobile": {
+      "origin": "https://staging-access.cognuum.com",
+      "channel": "staging"
+    }
+  }
+}
