@@ -1,0 +1,87 @@
+name: Mobile internal testing packages
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/mobile-internal.yml
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: brew install xcodegen
+      - run: npm run tauri -- ios init --ci
+      - name: Build unsigned device archive
+        run: npm run tauri -- ios build --ci --no-sign --archive-only --build-number "$GITHUB_RUN_NUMBER"
+      - name: Verify iPhone and iPad support and preserve the archive
+        run: |
+          archive=(src-tauri/gen/apple/build/*.xcarchive)
+          python3 - "${archive[0]}" <<'PY'
+          import plistlib, sys
+          from pathlib import Path
+          app, = Path(sys.argv[1]).glob("Products/Applications/*.app")
+          with (app / "Info.plist").open("rb") as file:
+              info = plistlib.load(file)
+          assert info["CFBundleIdentifier"] == "com.cognuum.mobile"
+          assert {1, 2}.issubset(info["UIDeviceFamily"]), "Missing iPhone or iPad target"
+          print(info["CFBundleIdentifier"], info["CFBundleVersion"], info["UIDeviceFamily"])
+          PY
+          ditto -c -k --keepParent "${archive[0]}" Cognuum.xcarchive.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned-archive-${{ github.sha }}
+          path: Cognuum.xcarchive.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v4
+      - run: npm ci
+      - run: sdkmanager "ndk;27.2.12479018"
+      - run: echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - run: npm run tauri -- android init --ci
+      - name: Build Android App Bundle
+        run: npm run tauri -- android build --ci --aab --target aarch64 armv7 x86_64
+      - name: Verify native libraries in the bundle
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          bundle, = Path("src-tauri/gen/android/app/build/outputs/bundle").rglob("*.aab")
+          with ZipFile(bundle) as archive:
+              names = set(archive.namelist())
+          assert "base/manifest/AndroidManifest.xml" in names
+          for abi in ("arm64-v8a", "armeabi-v7a", "x86_64"):
+              assert f"base/lib/{abi}/libcognuum_native_lib.so" in names, abi
+          print(bundle)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-unsigned-bundle-${{ github.sha }}
+          path: src-tauri/gen/android/app/build/outputs/bundle/**/*.aab
+          if-no-files-found: error
+          retention-days: 7
